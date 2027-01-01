@@ -66,6 +66,21 @@
     audioEl.src = currentObjectUrl;
   });
 
+  // Sample audio: load it the same way as a chosen file
+  $('#sampleBtn').addEventListener('click', async () => {
+    if (fileInput.disabled) return; // enhancement is running
+    try {
+      const res = await fetch('samples/noisy_sample.wav');
+      if (!res.ok) throw new Error(`Sample not found (${res.status})`);
+      const dt = new DataTransfer();
+      dt.items.add(new File([await res.blob()], 'noisy_sample.wav', { type: 'audio/wav' }));
+      fileInput.files = dt.files;
+      fileInput.dispatchEvent(new Event('change'));
+    } catch (err) {
+      setStatus(err.message);
+    }
+  });
+
   // Playback controls
   playBtn.addEventListener('click', () => audioEl.play());
   pauseBtn.addEventListener('click', () => audioEl.pause());
